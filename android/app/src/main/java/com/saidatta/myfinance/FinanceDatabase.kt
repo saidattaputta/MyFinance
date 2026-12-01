@@ -67,7 +67,7 @@ interface FinanceDao {
     @Query("SELECT * FROM accounts ORDER BY name")
     fun accounts(): Flow<List<FinanceAccount>>
     @Insert suspend fun addAccount(item: FinanceAccount)
-    @Delete suspend fun deleteAccount(item: FinanceAccount>
+    @Delete suspend fun deleteAccount(item: FinanceAccount)
 
     @Query("SELECT * FROM debts ORDER BY title")
     fun debts(): Flow<List<FinanceDebt>>
