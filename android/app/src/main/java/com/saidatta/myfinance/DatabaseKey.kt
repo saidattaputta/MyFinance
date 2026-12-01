@@ -30,7 +30,7 @@ object DatabaseKey {
         cipher.init(Cipher.ENCRYPT_MODE, wrappingKey())
         val encrypted = cipher.doFinal(raw)
         val packed = cipher.iv + encrypted
-        prefs.edit().putString(WRAPPED_KEY, Base64.encodeToString(packed, Base64.NO_WRAP)).commit()
+        check(prefs.edit().putString(WRAPPED_KEY, Base64.encodeToString(packed, Base64.NO_WRAP)).commit()) { "Unable to persist the encrypted database key" }
         return raw
     }
 
