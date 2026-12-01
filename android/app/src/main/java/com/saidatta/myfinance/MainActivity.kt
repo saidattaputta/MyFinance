@@ -25,18 +25,37 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val authenticators = BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL
-        if (BiometricManager.from(this).canAuthenticate(authenticators) == BiometricManager.BIOMETRIC_SUCCESS) {
-            val prompt = BiometricPrompt(this, ContextCompat.getMainExecutor(this), object : BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) { showApp() }
-                override fun onAuthenticationError(code: Int, message: CharSequence) {
-                    if (code != BiometricPrompt.ERROR_USER_CANCELED && code != BiometricPrompt.ERROR_CANCELED) showApp()
-                }
-            })
-            prompt.authenticate(BiometricPrompt.PromptInfo.Builder().setTitle("Unlock MyFinance")
-                .setSubtitle("Authenticate to view your financial information")
-                .setAllowedAuthenticators(authenticators).build())
-        } else showApp()
+        if (BiometricManager.from(this).canAuthenticate(authenticators) == BiometricManager.BIOMETRIC_SUCCESS) authenticate()
+        else showApp()
     }
+
+    private fun authenticate() {
+        val authenticators = BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL
+        val prompt = BiometricPrompt(this, ContextCompat.getMainExecutor(this), object : BiometricPrompt.AuthenticationCallback() {
+            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) { showApp() }
+            override fun onAuthenticationError(code: Int, message: CharSequence) {
+                showLockScreen(message.toString())
+            }
+        })
+        prompt.authenticate(BiometricPrompt.PromptInfo.Builder().setTitle("Unlock MyFinance")
+            .setSubtitle("Authenticate to view your financial information")
+            .setAllowedAuthenticators(authenticators).build())
+    }
+
+    private fun showLockScreen(message: String) {
+        setContent {
+            MaterialTheme {
+                Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
+                    Text("MyFinance is locked", style = MaterialTheme.typography.headlineMedium)
+                    Spacer(Modifier.height(12.dp))
+                    Text(message)
+                    Spacer(Modifier.height(16.dp))
+                    Button(onClick = { authenticate() }) { Text("Try again") }
+                }
+            }
+        }
+    }
+
     private fun showApp() { setContent { FinanceHome(FinanceDatabase.get(applicationContext).dao()) } }
 }
 
