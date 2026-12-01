@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+backend/data/
+local.properties
+.gradle/
+build/
+.idea/
+.DS_Store
+*.keystore
+*.jks
+.env
