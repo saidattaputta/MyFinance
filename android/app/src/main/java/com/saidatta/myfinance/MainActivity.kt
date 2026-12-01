@@ -83,7 +83,8 @@ private fun FinanceHome(dao: FinanceDao) {
     val expense = transactions.filter { it.kind == "expense" }.sumOf { it.amountPaise }
     val invested = investments.sumOf { it.currentPaise }
     val outstanding = debts.filter { it.kind == "I owe" }.sumOf { it.remainingPaise }
-    val netWorth = accounts.sumOf { it.balancePaise } + invested - outstanding
+    val receivables = debts.filter { it.kind == "Owed to me" }.sumOf { it.remainingPaise }
+    val netWorth = accounts.sumOf { it.balancePaise } + invested + receivables - outstanding
     val month = java.time.YearMonth.now().toString()
     val monthExpense = transactions.filter { it.kind == "expense" && java.time.Instant.ofEpochMilli(it.occurredAt).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString().startsWith(month) }.sumOf { it.amountPaise }
 
@@ -108,7 +109,7 @@ private fun FinanceHome(dao: FinanceDao) {
                     item { Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(18.dp)) {
                         Text("Estimated net worth", style = MaterialTheme.typography.titleMedium)
                         Text(money(netWorth), style = MaterialTheme.typography.headlineLarge)
-                        Text("Account balances + investments − debts you owe", style = MaterialTheme.typography.bodySmall)
+                        Text("Accounts + investments + receivables − debts you owe", style = MaterialTheme.typography.bodySmall)
                     } } }
                     item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         SummaryCard("Total income", money(income), Modifier.weight(1f))
