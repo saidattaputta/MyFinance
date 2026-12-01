@@ -1,53 +1,32 @@
-# MyFinance
+# MyFinance — Android personal finance tracker
 
-Private, local-first personal finance tracker for Android. Default currency: INR (₹).
+MyFinance is an offline-first Android app for manually tracking personal finances in INR.
 
-## Current status
+## Features in this build
+- Income, expense and transfer entries with amount, category, account, date and notes.
+- Transaction list, search, type filters and delete.
+- Manual account balances for cash, bank and wallet accounts.
+- Debt and receivable tracking with original and remaining amounts and due date.
+- Investment portfolio with invested amount, current valuation, units and gain/loss.
+- Monthly category budgets with progress against recorded expenses.
+- Overview with income, expenses, monthly spending, investment value and estimated net worth.
+- Local SQLCipher database; random database passphrase wrapped using Android Keystore.
+- Biometric/device-credential prompt on devices that support it.
+- No analytics, cloud sync, bank integration or financial credentials.
 
-This repository scaffold contains an Android/Kotlin application foundation and an optional Python/FastAPI development API. The Android app is intended to remain usable offline; the API is not required for daily use. No bank credentials or live banking integrations are included.
+## Build
+Open the android/ folder in Android Studio (JDK 17). Allow Gradle sync, then run the app or choose Build > Build APK(s).
 
-## Architecture
+A GitHub Actions workflow builds a debug APK on pushes to Android source and publishes it as a prerelease. See https://github.com/saidattaputta/MyFinance/actions and https://github.com/saidattaputta/MyFinance/releases.
 
-- Android: Kotlin, Jetpack Compose, Room, Android Keystore.
-- Local data: Room/SQLite on-device. Amounts are stored as integer paise (`Long`) to avoid floating-point currency errors.
-- Python: FastAPI + Pydantic + SQLAlchemy for local development, data validation, and future import/report workflows. It binds to `127.0.0.1` by default and is not exposed to the network.
-- Tests: Pytest for backend domain rules; Android unit/instrumentation tests to be added alongside UI features.
+## Data and accounting notes
+All monetary values are stored as integer paise (₹1 = 100 paise). Investment values are manually entered; there is no live market feed. Account balances are manually entered and are not automatically reconciled with transactions. Transfers are recorded separately and excluded from income/expense totals. Estimated net worth uses account balances + investment current values + receivables − debts owed.
 
-## Security baseline
+## Important limitations
+- This is an initial usable release, not audited financial software.
+- Encrypted export/import and device migration are not yet implemented. Uninstalling or losing the device may permanently lose local records.
+- Transaction edits, recurring transactions, scheduled loan amortization, automatic account reconciliation, charts, CSV/PDF reports, multi-currency, and cloud sync are not included.
+- Authentication falls back on devices without supported biometrics/device credentials. The current prompt is not a substitute for a security audit.
+- Test on a spare device with dummy data before relying on it. Keep the device OS updated and use a strong screen lock.
 
-- Never store bank passwords, UPI PINs, card CVVs, OTPs, or internet-banking credentials.
-- Keep financial data out of logs and crash reports.
-- Use Android Keystore for cryptographic key material; do not hardcode keys.
-- Configure encrypted Room storage before entering real financial data. The current Android database is a development scaffold and must not be treated as encrypted yet.
-- Backups must be opt-in, encrypted, and user-controlled. No cloud sync is implemented.
-
-## Run the Python development API
-
-```bash
-cd backend
-python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\\Scripts\\activate
-pip install -e '.[dev]'
-uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
-
-Open `http://127.0.0.1:8000/docs`. The API uses a local SQLite file under `backend/data/` and is not connected to any bank.
-
-## Open Android project
-
-Open the `android/` directory in Android Studio (current stable version with JDK 17 support). Let Gradle sync, then run the `app` configuration on an emulator or device. The current screen is a foundation; transaction, debt, and investment screens are staged for subsequent implementation.
-
-## Roadmap
-
-1. Transaction CRUD, accounts, transfers, and categories.
-2. Debt/loan accounts and repayment schedule.
-3. Investment holdings and manual valuation updates.
-4. Budgets, recurring reminders, reports, and exports.
-5. Database encryption, biometric app lock, encrypted export/restore, and security tests before real-world use.
-
-## Data model rules
-
-- All currency amounts use integer paise (₹1 = 100 paise).
-- Transfers are represented distinctly from income/expense to avoid double-counting.
-- Net worth = asset balances + investment market value + receivables - liabilities.
-- Investment valuation is user-entered; no market data feed or trade execution exists.
+Never enter bank passwords, UPI PINs, card CVVs, OTPs or internet-banking credentials.
